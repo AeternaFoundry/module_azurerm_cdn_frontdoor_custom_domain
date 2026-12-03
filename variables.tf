@@ -36,6 +36,46 @@ EOT
       minimum_version = optional(string)
     })
   }))
-  # Note: 13 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_custom_domains : (
+        (length(v.host_name) >= 1 && length(v.host_name) <= 253)
+      )
+    ])
+    error_message = "all of: must be between 1 and 253 characters (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_custom_domains : (
+        v.tls.certificate_type == null || (contains(["CustomerCertificate", "ManagedCertificate"], v.tls.certificate_type))
+      )
+    ])
+    error_message = "must be one of: CustomerCertificate, ManagedCertificate"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_custom_domains : (
+        v.tls.minimum_version == null || (contains(["TLS12"], v.tls.minimum_version))
+      )
+    ])
+    error_message = "must be one of: TLS12"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_custom_domains : (
+        v.tls.cipher_suite == null || (contains(["Customized", "TLS12_2023", "TLS12_2022"], v.tls.cipher_suite.type))
+      )
+    ])
+    error_message = "must be one of: Customized, TLS12_2023, TLS12_2022"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_custom_domains : (
+        v.tls.cipher_suite == null || (v.tls.cipher_suite.custom_ciphers == null || (v.tls.cipher_suite.custom_ciphers.tls13 == null || (alltrue([for x in v.tls.cipher_suite.custom_ciphers.tls13 : contains(["TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384"], x)]))))
+      )
+    ])
+    error_message = "must be one of: TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384"
+  }
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

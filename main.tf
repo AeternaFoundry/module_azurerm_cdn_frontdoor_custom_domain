@@ -24,5 +24,15 @@ resource "azurerm_cdn_frontdoor_custom_domain" "cdn_frontdoor_custom_domains" {
     }
     minimum_version = each.value.tls.minimum_version
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

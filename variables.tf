@@ -16,6 +16,11 @@ Required:
         - minimum_version (optional)
 Optional:
     - dns_zone_id
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -35,6 +40,12 @@ EOT
       }))
       minimum_version = optional(string)
     })
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
